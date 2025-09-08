@@ -18,6 +18,10 @@ app.post("/login", (req, res) => {
   res.send(response.success("接口访问成功!!"));
 });
 
+// 引入路由
+import readDocs from './controllers/readDocs.js'
+app.use('/readDocs', readDocs)
+
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);
 });

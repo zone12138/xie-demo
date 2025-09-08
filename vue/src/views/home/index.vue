@@ -1,19 +1,33 @@
 <template>
-  <div>
-    <h1>{{ msg }}</h1>
-  </div>
+  <div class="markdown-body p-10" v-html="msg"></div>
 </template>
 
-
 <script setup>
-import { ref } from 'vue'
-import request from '@/request'
+import { ref } from "vue";
+import { Marked } from "marked";
+import { markedHighlight } from "marked-highlight";
+import hljs from "highlight.js";
+import "highlight.js/styles/github-dark.css";
+import "github-markdown-css";
 
-const msg = ref('这是home页面')
+const marked = new Marked(
+  markedHighlight({
+    langPrefix: "hljs language-",
+    highlight: (code, lang) => {
+      const language = hljs.getLanguage(lang) ? lang : "plaintext";
+      return hljs.highlight(code, { language }).value;
+    },
+  })
+);
 
-request.post('/login').then(res => {
+import request from "@/request";
+
+const msg = ref("这是home页面");
+
+request.get("/readDocs/demo").then((res) => {
+  console.log(res);
   if (res.code === 200) {
-    msg.value = res.data
+    msg.value = marked.parse(res.data);
   }
-})
+});
 </script>
